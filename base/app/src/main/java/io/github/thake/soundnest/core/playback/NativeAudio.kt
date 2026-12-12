@@ -229,6 +229,20 @@ object NativeAudio : io.github.thake.soundnest.spotify.AccountAudio {
 
     override suspend fun pullHere(play: Boolean): Boolean {
         if (!on) return false
+        val current = engine
+        val alreadyHere = current != null && (
+            current.now.value != null ||
+                current.cluster.value?.activeDeviceId?.let { activeId ->
+                    activeId == current.deviceId || activeId == "hobs_${current.deviceId.take(35)}"
+                } == true
+            )
+        if (alreadyHere && current != null) {
+            log("pullHere: NativeEngine already holds playback; skipping self-transfer")
+            if (play && current.now.value?.playing == false) {
+                runCatching { current.resume() }
+            }
+            return true
+        }
         val restorePaused = if (play) "restore" else "pause"
         log("pullHere: restoring playback to NativeEngine ($restorePaused)")
         return runCatching {
@@ -408,8 +422,14 @@ object NativeAudio : io.github.thake.soundnest.spotify.AccountAudio {
     }
 
     fun knownOwnDeviceIds(context: Context = Graph.app): Set<String> = buildSet {
-        deviceId?.takeIf { it.isNotBlank() }?.let(::add)
-        addAll(persistedOrphanIds(context))
+        fun addWithHobs(id: String) {
+            val clean = id.trim()
+            if (clean.isEmpty()) return
+            add(clean)
+            if (!clean.startsWith("hobs_")) add("hobs_${clean.take(35)}")
+        }
+        deviceId?.let(::addWithHobs)
+        persistedOrphanIds(context).forEach(::addWithHobs)
     }
 
     /** The player as the engine sees it, plus the time from the command to the first audio. */

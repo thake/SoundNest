@@ -61,6 +61,15 @@ class SpotifyDevices(
     private val _devices = MutableStateFlow<List<Device>>(emptyList())
     override val devices: StateFlow<List<Device>> = _devices
 
+    internal fun isOwnDeviceId(id: String, ownIds: Set<String>): Boolean {
+        val clean = id.trim()
+        if (clean.isEmpty()) return false
+        return ownIds.any { own ->
+            val cleanOwn = own.trim()
+            cleanOwn.isNotEmpty() && (clean == cleanOwn || clean == "hobs_${cleanOwn.take(35)}")
+        }
+    }
+
     override suspend fun refresh() {
         val ownIds = buildSet {
             ownDeviceId()?.takeIf { it.isNotBlank() }?.let(::add)
@@ -78,7 +87,7 @@ class SpotifyDevices(
                 type = type,
                 active = d.bool("isActive") ?: false,
                 volume = d.double("volume"),
-                local = (d.bool("isLocal") ?: false) || id in ownIds,
+                local = (d.bool("isLocal") ?: false) || isOwnDeviceId(id, ownIds),
                 aliasId = parsed.aliasId,
             )
         }

@@ -443,6 +443,31 @@ class ConnectDeviceLabelTest {
         assertTrue("player.play" in host.commands, "Playback must route to the remote Connect player")
     }
 
+    @Test
+    fun `SpotifyDevices refresh treats hobs_ prefixed NativeEngine device as local and merges it`() = runTest {
+        val rawNativeId = "6d42532e7205695dab3537b1359ef60a7a06eec2"
+        val hobsNativeId = "hobs_${rawNativeId.take(35)}"
+        val host = FakeConnectHost(
+            connectDevicesJson = """
+                [
+                  {"id":"0b6792a26eb2db3348114c7750fc33a80247edb8","type":"computer","isActive":false,"isLocal":true,"volume":1,"name":"Pixel 7a"},
+                  {"id":"$hobsNativeId","type":"smartphone","isActive":true,"isLocal":false,"volume":1,"name":"Pixel 7a"}
+                ]
+            """.trimIndent(),
+        )
+        val bridge = Bridge(host, scope)
+        host.messages.emit("""{"type":"ready"}""")
+        val devices = SpotifyDevices(bridge)
+        devices.ownDeviceId = { rawNativeId }
+
+        devices.refresh()
+
+        assertEquals(1, devices.devices.value.size, "NativeEngine hobs_ device must merge into the single local device")
+        val only = devices.devices.value.single()
+        assertTrue(only.local, "Merged device must be marked local")
+        assertTrue(only.active, "Active state from hobs_ NativeEngine device must propagate to local device")
+    }
+
     private class FakeAccountAudio(
         override val on: Boolean = true,
         override var holdsPlayback: Boolean = true,
