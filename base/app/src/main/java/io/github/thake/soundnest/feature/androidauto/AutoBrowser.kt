@@ -278,7 +278,7 @@ object AutoBrowser {
 
     /** Voice search ("play X on Myspoti"): the best matching allowed track. */
     suspend fun playFromSearch(query: String): Boolean {
-        if (runCatching { io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.evaluateNow(Graph.app).isLockedByUsageHours }.getOrDefault(false)) {
+        if (runCatching { io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.evaluateNow(Graph.app).isAnyFullLockActive }.getOrDefault(false)) {
             return false
         }
         // A cold start asks before the page is up: waiting gives the answer, returning at

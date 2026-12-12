@@ -1344,6 +1344,43 @@
     <string name="parent_schedule_lock_next_tomorrow">Du kannst morgen wieder ab %1$s hören.</string>
     <string name="parent_schedule_lock_parent_unlock">Eltern-Entsperrung</string>
 
+    <!-- Tägliche Nutzungszeiten & Tages-Ausnahmen -->
+    <string name="parent_schedule_allow_today_title">Für heute erlauben</string>
+    <string name="parent_schedule_allow_today_desc">Hören für den Rest des Tages auch außerhalb der Hörzeiten erlauben. Kann jederzeit wieder deaktiviert werden.</string>
+    <string name="parent_daily_limits_header">Tägliche Nutzungszeit</string>
+    <string name="parent_daily_limits_enable_title">Tägliche Hörzeit begrenzen</string>
+    <string name="parent_daily_limits_enable_desc">Maximale Minuten pro Tag generell und/oder für bestimmte Typen festlegen (Musik, Hörspiele, Hörbücher, Podcasts).</string>
+    <string name="parent_daily_limits_used_today">Heute genutzt</string>
+    <string name="parent_daily_limits_used_overall_with_cap">Gesamt: %1$d / %2$d Min.</string>
+    <string name="parent_daily_limits_used_overall_no_cap">Gesamt: %1$d Min.</string>
+    <string name="parent_daily_limits_bonus_active">Bonus heute: +%1$d Min.</string>
+    <string name="parent_daily_limits_bonus_title">Bonuszeit für heute einräumen</string>
+    <string name="parent_daily_limits_bonus_plus_15">+15 Min.</string>
+    <string name="parent_daily_limits_bonus_plus_30">+30 Min.</string>
+    <string name="parent_daily_limits_bonus_plus_60">+60 Min.</string>
+    <string name="parent_daily_limits_bonus_clear">Bonus aufheben</string>
+    <string name="parent_daily_limits_reset_today">Heute zurücksetzen</string>
+    <string name="parent_daily_limits_overall_title">Tageslimit (Gesamt)</string>
+    <string name="parent_daily_limits_per_type_title">Limits nach Inhaltstyp</string>
+    <string name="parent_daily_limits_unlimited">Unbegrenzt</string>
+    <string name="parent_daily_limits_custom">Eigene…</string>
+    <string name="parent_daily_limits_custom_dialog_title">Tageslimit (Minuten)</string>
+    <string name="parent_daily_limits_custom_dialog_hint">Minuten pro Tag (5–720)</string>
+    <string name="parent_daily_limits_type_music">Musik</string>
+    <string name="parent_daily_limits_type_audio_drama">Hörspiele</string>
+    <string name="parent_daily_limits_type_audiobook">Hörbücher (Spotify &amp; Audible)</string>
+    <string name="parent_daily_limits_type_podcast">Podcasts</string>
+    <string name="parent_daily_limits_type_auto">Automatisch</string>
+    <string name="parent_daily_limits_overrides_title">Manuelle Typ-Zuordnungen</string>
+    <string name="parent_daily_limits_overrides_empty">Hörspiele werden automatisch erkannt. Über das Eltern-Menü können Künstler oder Alben manuell zugeordnet werden.</string>
+    <string name="parent_daily_limits_quick_assign_title">Kategorie für Tageslimit</string>
+    <string name="parent_daily_limit_reached_music">Die Musik-Zeit für heute ist aufgebraucht.</string>
+    <string name="parent_daily_limit_reached_audio_drama">Die Hörspiel-Zeit für heute ist aufgebraucht.</string>
+    <string name="parent_daily_limit_reached_audiobook">Die Hörbuch-Zeit für heute ist aufgebraucht.</string>
+    <string name="parent_daily_limit_reached_podcast">Die Podcast-Zeit für heute ist aufgebraucht.</string>
+    <string name="parent_daily_limit_lock_title">Tageslimit erreicht</string>
+    <string name="parent_daily_limit_lock_subtitle">%1$d von %2$d Minuten heute genutzt. Morgen wieder verfügbar.</string>
+
     <!-- Vereinheitlichte Eltern-Ansichten & Katalog-Auswahl/Blockierung -->
     <string name="parent_hub_pick_block">Auswählen / Blocken</string>
     <string name="remote_sync_synced">Mit %1$s synchronisiert</string>

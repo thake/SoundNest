@@ -2,6 +2,13 @@
 
 Release notes for **SoundNest** (`io.github.thake.soundnest`), followed by historical release notes from upstream [Orpheon / Myspoti](https://github.com/kota-zo/Orpheon).
 
+## 0.2.0
+
+- ⏱️ **Daily Usage Time Limits (Overall & Per Content Type)**: Set maximum daily listening times in minutes overall and/or individually for **Music**, **Audio Dramas (Hörspiele)**, **Audiobooks (Spotify & Audible)**, and **Podcasts**.
+- 🎧 **Combined Hörspiel Classification**: Automatically detects German & English audio dramas (*Folge*, *Teil*, *Kapitel*, *Hörspiel*, *Hörbuch*) on Spotify tracks/albums, with explicit parent Artist/Album overrides via the Parent Quick-Action menu and Parent Schedule Settings.
+- 🎁 **Bonus Time & Reversible "Allow for Today" (Local & Parent Controller)**: Grant same-day bonus minutes (`+15` / `+30` / `+60 min`, overall or per type) and toggle **"Allow for today"** outside Allowed Listening Hours — works both locally behind Parent PIN and remotely from the Parent Controller device, can be reverted anytime, and auto-expires at midnight.
+- 🎨 **Material 3 UI**: Built with Material 3 cards, switches, filter/input chips, tonal buttons, usage progress indicators, custom minute dialogs, and an updated Material 3 lock overlay.
+
 ## 0.1.0
 
 - 🛡️ **SoundNest Initial Release (`io.github.thake.soundnest`)**: Clean GPL-3.0 fork of Orpheon dedicated to parent-controlled Spotify and Audible listening for children and teens.

@@ -1454,8 +1454,17 @@ object LocalPlayer {
 
     /** A player stopped by an error (idle) is prepared again first: a play alone does nothing there. */
     fun resume() {
-        if (runCatching { io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.evaluateNow(Graph.app).isLockedByUsageHours }.getOrDefault(false)) {
-            log("resume refused: outside allowed listening hours")
+        val block = runCatching {
+            io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.checkPlaybackAllowed(
+                Graph.app,
+                io.github.thake.soundnest.feature.parental.schedule.ContentUsageType.MUSIC,
+            )
+        }.getOrNull()
+        if (block != null) {
+            log("resume refused: $block")
+            if (block is io.github.thake.soundnest.feature.parental.schedule.PlaybackLimitBlock.TypeDailyLimit) {
+                io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.alertTypeLimitBlocked(block.type)
+            }
             return
         }
         if (CastPlayback.active) return CastPlayback.play()

@@ -1315,11 +1315,37 @@ object SongPlayer {
         order: List<String>? = null, positionMs: Long? = null,
         songs: List<SongsModel>? = null, alone: Boolean = false,
     ) {
-        if (runCatching { io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.evaluateNow(Graph.app).isLockedByUsageHours }.getOrDefault(false)) {
-            io.github.thake.soundnest.host.android.Logbook.log("playSong refused: outside allowed listening hours")
+        val policy = io.github.thake.soundnest.feature.parental.settings.ParentalPolicyStore.current(Graph.app)
+        val isAudible = io.github.thake.soundnest.feature.spokenword.audible.data.AudibleUris.isAudibleUri(song)
+        val episodeId = song.removePrefix("episode:").takeIf { song.startsWith("episode:") }
+        val trackIdForLimit = episodeId ?: spotifyTrackIdForPlayback(song)
+        val candidateForLimit = songs?.firstOrNull { it.url == song || (!trackIdForLimit.isNullOrBlank() && it.spotifyTrackId == trackIdForLimit) }
+        val resolvedType = io.github.thake.soundnest.feature.parental.schedule.ContentTypeClassifier.classify(
+            policy = policy.schedule.dailyLimits,
+            uri = if (episodeId != null) "spotify:episode:$episodeId" else song,
+            contextUri = contextUri ?: contextRegistry[song],
+            title = candidateForLimit?.title.orEmpty(),
+            albumName = candidateForLimit?.album.orEmpty(),
+            artistName = candidateForLimit?.singer.orEmpty(),
+            artistIds = candidateForLimit?.artistIds.orEmpty(),
+            albumId = candidateForLimit?.albumId,
+            isAudible = isAudible,
+            isAudiobook = (contextUri ?: contextRegistry[song]).orEmpty().let { ctx ->
+                ctx.startsWith("spotify:audiobook:") || (ctx.isNotBlank() && ctx in audiobookContextUris)
+            },
+            isEpisode = episodeId != null || candidateForLimit?.isEpisode == true,
+        )
+        val limitBlock = runCatching {
+            io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.checkPlaybackAllowed(Graph.app, resolvedType)
+        }.getOrNull()
+        if (limitBlock != null) {
+            io.github.thake.soundnest.host.android.Logbook.log("playSong refused: $limitBlock")
+            if (limitBlock is io.github.thake.soundnest.feature.parental.schedule.PlaybackLimitBlock.TypeDailyLimit) {
+                io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.alertTypeLimitBlocked(limitBlock.type)
+            }
             return
         }
-        if (io.github.thake.soundnest.feature.spokenword.audible.data.AudibleUris.isAudibleUri(song)) {
+        if (isAudible) {
             val asin = io.github.thake.soundnest.feature.spokenword.audible.data.AudibleUris.asinFromAny(song) ?: return
             val chapterIdx = io.github.thake.soundnest.feature.spokenword.audible.data.AudibleUris.chapterIndexFromUri(song)
             io.github.thake.soundnest.feature.spokenword.audible.playback.AudiblePlayer.playBook(
@@ -1329,18 +1355,16 @@ object SongPlayer {
             )
             return
         }
-        val policy = io.github.thake.soundnest.feature.parental.settings.ParentalPolicyStore.current(Graph.app)
-        val episodeId = song.removePrefix("episode:").takeIf { song.startsWith("episode:") }
         if (episodeId != null && !policy.spokenWord.allowPodcasts && !policy.spokenWord.allowAudiobooks) {
             io.github.thake.soundnest.host.android.Logbook.log("playSong refused: podcasts/audiobooks disabled by parental policy")
             return
         }
-        val trackId = episodeId ?: spotifyTrackIdForPlayback(song) ?: return
+        val trackId = trackIdForLimit ?: return
         if (trackId in policy.blockedTrackIds) {
             io.github.thake.soundnest.host.android.Logbook.log("playSong refused: $trackId blocked by parental policy")
             return
         }
-        val candidateModel = songs?.firstOrNull { it.url == song || (trackId.isNotBlank() && it.spotifyTrackId == trackId) }
+        val candidateModel = candidateForLimit
         if (candidateModel != null && !io.github.thake.soundnest.feature.parental.filter.ParentalFilterEngine.isTrackAllowed(candidateModel, policy, contextUri)) {
             io.github.thake.soundnest.host.android.Logbook.log("playSong refused: ${candidateModel.title} disallowed by parental policy")
             return
@@ -1384,11 +1408,65 @@ object SongPlayer {
     /** How often the position save looks for a song playing while none does. */
     private const val POSITION_IDLE_MS = 30_000L
 
+    /**
+     * Classifies the currently active or resumed playback item for daily usage tracking and guards.
+     */
+    internal fun currentPlaybackSample(fallbackPlaying: Boolean = isPlaying()): io.github.thake.soundnest.feature.parental.schedule.ActivePlaybackSample {
+        val dailyPolicy = runCatching {
+            io.github.thake.soundnest.feature.parental.settings.ParentalPolicyStore.current(Graph.app).schedule.dailyLimits
+        }.getOrDefault(io.github.thake.soundnest.feature.parental.schedule.DailyUsageLimitsPolicy())
+
+        if (io.github.thake.soundnest.feature.spokenword.audible.playback.AudiblePlayer.active.value) {
+            return io.github.thake.soundnest.feature.parental.schedule.ActivePlaybackSample(
+                isPlaying = fallbackPlaying,
+                isAd = false,
+                contentType = io.github.thake.soundnest.feature.parental.schedule.ContentUsageType.AUDIOBOOK,
+            )
+        }
+        if (LocalPlayer.active.value) {
+            return io.github.thake.soundnest.feature.parental.schedule.ActivePlaybackSample(
+                isPlaying = fallbackPlaying,
+                isAd = false,
+                contentType = io.github.thake.soundnest.feature.parental.schedule.ContentUsageType.MUSIC,
+            )
+        }
+        val adPlaying = runCatching { SoundNestRuntime.spotify.player.adPlaying.value }.getOrDefault(false)
+        val st = runCatching { api.player.state.value }.getOrNull()
+        val item = st?.item
+        val np = _nowPlaying.value
+        val type = io.github.thake.soundnest.feature.parental.schedule.ContentTypeClassifier.classify(
+            policy = dailyPolicy,
+            uri = item?.uri ?: np.uri,
+            contextUri = st?.contextUri ?: np.contextUri.ifBlank { null },
+            title = item?.name ?: Graph.currentSongState.title.value,
+            albumName = item?.album?.name ?: np.contextName,
+            artistName = item?.artists?.joinToString(", ") { it.name } ?: Graph.currentSongState.singer.value,
+            artistIds = item?.artists?.mapNotNull { it.uri.takeIf(String::isNotBlank) }.orEmpty(),
+            albumId = item?.album?.uri ?: np.albumUri.ifBlank { null },
+            isAudiobook = (st?.contextUri ?: np.contextUri).let { ctx ->
+                ctx.startsWith("spotify:audiobook:") || (ctx.isNotBlank() && ctx in audiobookContextUris)
+            },
+            isEpisode = item?.kind == ItemKind.EPISODE || np.uri.startsWith("spotify:episode:"),
+        )
+        return io.github.thake.soundnest.feature.parental.schedule.ActivePlaybackSample(
+            isPlaying = fallbackPlaying,
+            isAd = adPlaying || item?.kind == ItemKind.AD,
+            contentType = type,
+        )
+    }
+
     /** [by]: who asked, for the diagnostic (the app's screens, the media session...). */
     fun play(by: String = "user") {
         io.github.thake.soundnest.host.android.Logbook.log("play asked by $by")
-        if (runCatching { io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.evaluateNow(Graph.app).isLockedByUsageHours }.getOrDefault(false)) {
-            io.github.thake.soundnest.host.android.Logbook.log("play refused ($by): outside allowed listening hours")
+        val currentType = currentPlaybackSample(fallbackPlaying = false).contentType
+        val limitBlock = runCatching {
+            io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.checkPlaybackAllowed(Graph.app, currentType)
+        }.getOrNull()
+        if (limitBlock != null) {
+            io.github.thake.soundnest.host.android.Logbook.log("play refused ($by): $limitBlock")
+            if (limitBlock is io.github.thake.soundnest.feature.parental.schedule.PlaybackLimitBlock.TypeDailyLimit) {
+                io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.alertTypeLimitBlocked(limitBlock.type)
+            }
             return
         }
         if (!api.ready.value) runCatching { SoundNestRuntime.host.retryIfLoadFailed() }

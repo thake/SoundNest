@@ -581,6 +581,16 @@ fun ParentQuickBlockSheet(
                     onDismiss()
                 }
             }
+            val typeOverrideTarget = allTargets.firstOrNull { it.kind == ParentRuleKind.ALBUM || it.kind == ParentRuleKind.ARTIST }
+            if (typeOverrideTarget != null) {
+                ImmersiveSheetDivider(Modifier.padding(vertical = 4.dp))
+                ParentContentTypeOverrideRow(
+                    context = context,
+                    target = typeOverrideTarget,
+                    policy = policy,
+                    onAssigned = onDismiss,
+                )
+            }
             Spacer(Modifier.height(12.dp))
         }
     } else {
@@ -698,6 +708,103 @@ fun ParentQuickBlockSheet(
                         )
                     }
                 }
+                val typeOverrideTarget = allTargets.firstOrNull { it.kind == ParentRuleKind.ALBUM || it.kind == ParentRuleKind.ARTIST }
+                if (typeOverrideTarget != null) {
+                    HorizontalDivider(color = tone(0xFF3E3E3E), thickness = 0.5.dp, modifier = Modifier.padding(vertical = 4.dp))
+                    ParentContentTypeOverrideRow(
+                        context = context,
+                        target = typeOverrideTarget,
+                        policy = policy,
+                        onAssigned = onDismiss,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ParentContentTypeOverrideRow(
+    context: Context,
+    target: ParentBlockTarget,
+    policy: ParentalPolicy,
+    onAssigned: () -> Unit,
+) {
+    val palette = io.github.thake.soundnest.core.ui.settings.rememberM3SettingsPalette()
+    val normId = target.normalizedId
+    if (normId.isBlank()) return
+    val daily = policy.schedule.dailyLimits
+    val currentOverride = when (target.kind) {
+        ParentRuleKind.ARTIST -> daily.artistTypeOverrides[normId]
+        ParentRuleKind.ALBUM -> daily.albumTypeOverrides[normId]
+        else -> null
+    }
+    val options: List<Pair<io.github.thake.soundnest.feature.parental.schedule.ContentUsageType?, Int>> = listOf(
+        null to R.string.parent_daily_limits_type_auto,
+        io.github.thake.soundnest.feature.parental.schedule.ContentUsageType.MUSIC to R.string.parent_daily_limits_type_music,
+        io.github.thake.soundnest.feature.parental.schedule.ContentUsageType.AUDIO_DRAMA to R.string.parent_daily_limits_type_audio_drama,
+        io.github.thake.soundnest.feature.parental.schedule.ContentUsageType.AUDIOBOOK to R.string.parent_daily_limits_type_audiobook,
+    )
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.parent_daily_limits_quick_assign_title),
+            color = palette.muted,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            options.forEach { (type, labelRes) ->
+                val selected = currentOverride == type
+                androidx.compose.material3.FilterChip(
+                    selected = selected,
+                    onClick = {
+                        if (target.title.isNotBlank()) {
+                            val entityKind = if (target.kind == ParentRuleKind.ARTIST) {
+                                io.github.thake.soundnest.feature.parental.settings.RuleEntityKind.ARTIST.wireKey
+                            } else {
+                                io.github.thake.soundnest.feature.parental.settings.RuleEntityKind.ALBUM.wireKey
+                            }
+                            io.github.thake.soundnest.feature.parental.settings.RuleLabelStore.record(
+                                context = context,
+                                kind = entityKind,
+                                idOrUri = normId,
+                                title = target.title,
+                                subtitle = target.subtitle,
+                            )
+                        }
+                        ParentalPolicyStore.update(context) { current ->
+                            val d = current.schedule.dailyLimits
+                            val updatedDaily = when (target.kind) {
+                                ParentRuleKind.ARTIST -> {
+                                    val m = d.artistTypeOverrides.toMutableMap()
+                                    if (type == null) m.remove(normId) else m[normId] = type
+                                    d.copy(artistTypeOverrides = m)
+                                }
+                                ParentRuleKind.ALBUM -> {
+                                    val m = d.albumTypeOverrides.toMutableMap()
+                                    if (type == null) m.remove(normId) else m[normId] = type
+                                    d.copy(albumTypeOverrides = m)
+                                }
+                                else -> d
+                            }
+                            current.copy(schedule = current.schedule.copy(dailyLimits = updatedDaily).clamped())
+                        }
+                        onAssigned()
+                    },
+                    label = { Text(stringResource(labelRes)) },
+                    colors = io.github.thake.soundnest.core.ui.settings.m3FilterChipColors(palette),
+                    modifier = Modifier.testTag("parent_sheet_type_${type?.name?.lowercase() ?: "auto"}"),
+                )
             }
         }
     }

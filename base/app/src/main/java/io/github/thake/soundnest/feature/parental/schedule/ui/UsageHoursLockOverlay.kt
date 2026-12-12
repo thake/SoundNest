@@ -2,29 +2,34 @@
 package io.github.thake.soundnest.feature.parental.schedule.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -32,33 +37,33 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.thake.soundnest.R
-import io.github.thake.soundnest.core.ui.classic.AppAccent
-import io.github.thake.soundnest.core.ui.classic.AppBackground
-import io.github.thake.soundnest.core.ui.classic.AppMuted
-import io.github.thake.soundnest.core.ui.classic.AppText
+import io.github.thake.soundnest.core.ui.settings.m3FilledButtonColors
+import io.github.thake.soundnest.core.ui.settings.rememberM3SettingsPalette
 import io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController
 import io.github.thake.soundnest.feature.parental.security.AppSurface
 import io.github.thake.soundnest.feature.parental.security.ParentSecurityManager
 
 /**
- * Calm full-screen overlay shown when the current clock is outside parent-configured
- * Allowed Listening Hours and neither Parent Admin Session nor a temporary extension is active.
+ * Calm Material 3 full-screen overlay shown when either:
+ * 1. The current clock is outside parent-configured Allowed Listening Hours, OR
+ * 2. The overall daily listening time limit has been reached.
  */
 @Composable
 fun UsageHoursLockOverlay() {
     val context = LocalContext.current
     val state by ParentalScheduleController.state.collectAsState()
-    if (!state.isLockedByUsageHours) return
+    if (!state.isAnyFullLockActive) return
+
+    val palette = rememberM3SettingsPalette()
+    val lockedByDailyLimitOnly = !state.isLockedByUsageHours && state.isLockedByDailyOverallLimit
 
     BackHandler(enabled = true) {}
 
-    Box(
-        contentAlignment = Alignment.Center,
+    Surface(
+        color = palette.pageBg.copy(alpha = 0.98f),
         modifier = Modifier
             .fillMaxSize()
-            .background(AppBackground.copy(alpha = 0.98f))
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {
@@ -67,57 +72,106 @@ fun UsageHoursLockOverlay() {
                     }
                 }
             }
-            .systemBarsPadding()
-            .padding(horizontal = 32.dp)
             .testTag("usage_hours_lock_overlay"),
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .systemBarsPadding()
+                .padding(horizontal = 24.dp),
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Bedtime,
-                contentDescription = null,
-                tint = AppAccent,
-                modifier = Modifier.size(64.dp),
-            )
-            Text(
-                text = stringResource(R.string.parent_schedule_lock_title),
-                color = AppText,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-            )
-            state.nextAllowedWindow?.let { next ->
-                val subtitle = if (next.isToday) {
-                    stringResource(R.string.parent_schedule_lock_next_today, next.formattedStart)
-                } else {
-                    stringResource(R.string.parent_schedule_lock_next_tomorrow, next.formattedStart)
-                }
-                Text(
-                    text = subtitle,
-                    color = AppMuted,
-                    fontSize = 15.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.testTag("usage_hours_lock_next_time"),
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-            Button(
-                onClick = {
-                    ParentSecurityManager.runProtected(context, AppSurface.PARENT_CONTROLS) {
-                        ParentalScheduleController.evaluateNow(context)
-                    }
-                },
-                shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(containerColor = AppAccent, contentColor = Color.Black),
-                modifier = Modifier.testTag("usage_hours_parent_unlock_btn"),
+            ElevatedCard(
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.elevatedCardColors(
+                    containerColor = palette.cardBg,
+                    contentColor = palette.text,
+                ),
+                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 420.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.parent_schedule_lock_parent_unlock),
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 28.dp, vertical = 32.dp),
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = palette.accent.copy(alpha = 0.16f),
+                        modifier = Modifier.size(72.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (lockedByDailyLimitOnly) Icons.Rounded.HourglassEmpty else Icons.Rounded.Bedtime,
+                                contentDescription = null,
+                                tint = palette.accent,
+                                modifier = Modifier.size(38.dp),
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = stringResource(
+                            if (lockedByDailyLimitOnly) R.string.parent_daily_limit_lock_title
+                            else R.string.parent_schedule_lock_title,
+                        ),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.text,
+                        textAlign = TextAlign.Center,
+                    )
+
+                    if (lockedByDailyLimitOnly) {
+                        val usedMin = (state.dailyTotalUsedMs / 60_000L).toInt()
+                        val capMin = ((state.dailyOverallLimitMs ?: 0L) / 60_000L).toInt().coerceAtLeast(1)
+                        Text(
+                            text = stringResource(R.string.parent_daily_limit_lock_subtitle, usedMin, capMin),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = palette.muted,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.testTag("daily_limit_lock_subtitle"),
+                        )
+                    } else {
+                        state.nextAllowedWindow?.let { next ->
+                            val subtitle = if (next.isToday) {
+                                stringResource(R.string.parent_schedule_lock_next_today, next.formattedStart)
+                            } else {
+                                stringResource(R.string.parent_schedule_lock_next_tomorrow, next.formattedStart)
+                            }
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = palette.muted,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.testTag("usage_hours_lock_next_time"),
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+
+                    Button(
+                        onClick = {
+                            ParentSecurityManager.runProtected(context, AppSurface.PARENT_CONTROLS) {
+                                ParentalScheduleController.evaluateNow(context)
+                            }
+                        },
+                        shape = RoundedCornerShape(50),
+                        colors = m3FilledButtonColors(palette),
+                        modifier = Modifier.testTag("usage_hours_parent_unlock_btn"),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.parent_schedule_lock_parent_unlock),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        )
+                    }
+                }
             }
         }
     }

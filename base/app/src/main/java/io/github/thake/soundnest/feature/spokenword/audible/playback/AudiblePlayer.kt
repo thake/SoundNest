@@ -353,6 +353,19 @@ object AudiblePlayer : io.github.thake.soundnest.core.preferences.PolicySyncedSe
             io.github.thake.soundnest.host.android.Logbook.log("AudiblePlayer: refused unapproved ASIN $cleanAsin")
             return
         }
+        val limitBlock = runCatching {
+            io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.checkPlaybackAllowed(
+                context,
+                io.github.thake.soundnest.feature.parental.schedule.ContentUsageType.AUDIOBOOK,
+            )
+        }.getOrNull()
+        if (limitBlock != null) {
+            io.github.thake.soundnest.host.android.Logbook.log("AudiblePlayer: playBook refused ($limitBlock)")
+            if (limitBlock is io.github.thake.soundnest.feature.parental.schedule.PlaybackLimitBlock.TypeDailyLimit) {
+                io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.alertTypeLimitBlocked(limitBlock.type)
+            }
+            return
+        }
 
         // Mutual exclusion: pause LocalPlayer & Spotify Web Player before starting Audible
         LocalPlayer.stop()
@@ -596,8 +609,20 @@ object AudiblePlayer : io.github.thake.soundnest.core.preferences.PolicySyncedSe
 
     fun resume() {
         if (!active.value) return
-        if (runCatching { io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.evaluateNow(io.github.thake.soundnest.core.di.Graph.app).isLockedByUsageHours }.getOrDefault(false)) {
-            return
+        val ctx = resolveContext()
+        if (ctx != null) {
+            val block = runCatching {
+                io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.checkPlaybackAllowed(
+                    ctx,
+                    io.github.thake.soundnest.feature.parental.schedule.ContentUsageType.AUDIOBOOK,
+                )
+            }.getOrNull()
+            if (block != null) {
+                if (block is io.github.thake.soundnest.feature.parental.schedule.PlaybackLimitBlock.TypeDailyLimit) {
+                    io.github.thake.soundnest.feature.parental.schedule.ParentalScheduleController.alertTypeLimitBlocked(block.type)
+                }
+                return
+            }
         }
         activeBackendOrNull()?.resume()
     }

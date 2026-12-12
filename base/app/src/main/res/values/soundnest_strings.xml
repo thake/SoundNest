@@ -1353,6 +1353,43 @@
     <string name="parent_schedule_lock_next_tomorrow" tools:ignore="MissingTranslation">You can listen again tomorrow at %1$s.</string>
     <string name="parent_schedule_lock_parent_unlock" tools:ignore="MissingTranslation">Parent Unlock</string>
 
+    <!-- Daily Usage Time Limits & Same-Day Overrides -->
+    <string name="parent_schedule_allow_today_title" tools:ignore="MissingTranslation">Allow for today</string>
+    <string name="parent_schedule_allow_today_desc" tools:ignore="MissingTranslation">Temporarily allow listening outside listening hours for the rest of today. Can be turned off anytime.</string>
+    <string name="parent_daily_limits_header" tools:ignore="MissingTranslation">Daily Usage Limits</string>
+    <string name="parent_daily_limits_enable_title" tools:ignore="MissingTranslation">Limit daily listening time</string>
+    <string name="parent_daily_limits_enable_desc" tools:ignore="MissingTranslation">Set a daily cap in minutes overall and/or per content type (Music, Audio Dramas, Audiobooks, Podcasts).</string>
+    <string name="parent_daily_limits_used_today" tools:ignore="MissingTranslation">Used today</string>
+    <string name="parent_daily_limits_used_overall_with_cap" tools:ignore="MissingTranslation">Overall: %1$d / %2$d min</string>
+    <string name="parent_daily_limits_used_overall_no_cap" tools:ignore="MissingTranslation">Overall: %1$d min</string>
+    <string name="parent_daily_limits_bonus_active" tools:ignore="MissingTranslation">Bonus today: +%1$d min</string>
+    <string name="parent_daily_limits_bonus_title" tools:ignore="MissingTranslation">Grant bonus time today</string>
+    <string name="parent_daily_limits_bonus_plus_15" tools:ignore="MissingTranslation">+15 min</string>
+    <string name="parent_daily_limits_bonus_plus_30" tools:ignore="MissingTranslation">+30 min</string>
+    <string name="parent_daily_limits_bonus_plus_60" tools:ignore="MissingTranslation">+60 min</string>
+    <string name="parent_daily_limits_bonus_clear" tools:ignore="MissingTranslation">Clear bonus</string>
+    <string name="parent_daily_limits_reset_today" tools:ignore="MissingTranslation">Reset today</string>
+    <string name="parent_daily_limits_overall_title" tools:ignore="MissingTranslation">Overall daily limit</string>
+    <string name="parent_daily_limits_per_type_title" tools:ignore="MissingTranslation">Limits by content type</string>
+    <string name="parent_daily_limits_unlimited" tools:ignore="MissingTranslation">Unlimited</string>
+    <string name="parent_daily_limits_custom" tools:ignore="MissingTranslation">Custom…</string>
+    <string name="parent_daily_limits_custom_dialog_title" tools:ignore="MissingTranslation">Daily limit (minutes)</string>
+    <string name="parent_daily_limits_custom_dialog_hint" tools:ignore="MissingTranslation">Minutes per day (5–720)</string>
+    <string name="parent_daily_limits_type_music" tools:ignore="MissingTranslation">Music</string>
+    <string name="parent_daily_limits_type_audio_drama" tools:ignore="MissingTranslation">Audio Dramas</string>
+    <string name="parent_daily_limits_type_audiobook" tools:ignore="MissingTranslation">Audiobooks (Spotify &amp; Audible)</string>
+    <string name="parent_daily_limits_type_podcast" tools:ignore="MissingTranslation">Podcasts</string>
+    <string name="parent_daily_limits_type_auto" tools:ignore="MissingTranslation">Automatic</string>
+    <string name="parent_daily_limits_overrides_title" tools:ignore="MissingTranslation">Manual type assignments</string>
+    <string name="parent_daily_limits_overrides_empty" tools:ignore="MissingTranslation">Audio dramas are detected automatically. You can override any artist or album in Parent Mode via its menu.</string>
+    <string name="parent_daily_limits_quick_assign_title" tools:ignore="MissingTranslation">Category for daily time limit</string>
+    <string name="parent_daily_limit_reached_music" tools:ignore="MissingTranslation">Music listening time for today is used up.</string>
+    <string name="parent_daily_limit_reached_audio_drama" tools:ignore="MissingTranslation">Audio drama listening time for today is used up.</string>
+    <string name="parent_daily_limit_reached_audiobook" tools:ignore="MissingTranslation">Audiobook listening time for today is used up.</string>
+    <string name="parent_daily_limit_reached_podcast" tools:ignore="MissingTranslation">Podcast listening time for today is used up.</string>
+    <string name="parent_daily_limit_lock_title" tools:ignore="MissingTranslation">Daily listening limit reached</string>
+    <string name="parent_daily_limit_lock_subtitle" tools:ignore="MissingTranslation">%1$d of %2$d minutes used today. Available again tomorrow.</string>
+
     <!-- Unified Remote Parent Screens & Catalog Pick/Block -->
     <string name="parent_hub_pick_block" tools:ignore="MissingTranslation">Pick / Block</string>
     <string name="remote_sync_synced" tools:ignore="MissingTranslation">Synced with %1$s</string>
