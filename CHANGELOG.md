@@ -2,21 +2,17 @@
 
 Release notes for **SoundNest** (`io.github.thake.soundnest`), followed by historical release notes from upstream [Orpheon / Myspoti](https://github.com/kota-zo/Orpheon).
 
-## Unreleased
+## 0.1.0
 
-- 📚 **Audible as a Second Audiobook Source (`:api-audible`)**: Parents can connect an Audible account across 11 marketplaces (auto-defaulted from device locale with manual override before sign-in) using OAuth 2.0 + PKCE virtual device registration (`["bearer", "mac_dms"]` only) inside an isolated ephemeral WebView profile that wipes all web session data immediately after code capture.
-- 🔐 **Explicit Audible Parent Picker & Separate Home Pinning**: Owned Audible titles (`GET /1.0/library` only — zero Store or Plus catalog browsing) default to **blocked** in both *Filtered Open* and *Strict Allowlist* modes until individually approved in `Manage Approved Audible Books` (`allowedAudibleAsins`), with independent per-book **Pin to Home** controls (`pinnedAudibleAsins`) and a dedicated **Show Pinned Audible Books on Home** shelf toggle (`showPinnedAudibleOnHome`).
-- 🎧 **Native Media3 Widevine Streaming & Local-Only Progress**: Streams approved Audible books via Jetpack Media3 (`DashMediaSource` / `HlsMediaSource`) + Android `MediaDrm` (Widevine) with zero `.aax`/`.aaxc` decryption, continuous-to-chapter projection across Classic & Immersive Library (`Audiobooks` chip), Home, Search, Show/Book detail, and Podcast Player screens, and strictly on-device progress storage (`AudibleProgressStore`) that never overwrites parent WhisperSync bookmarks.
-
-## 1.0.0 — SoundNest
-
-- 🛡️ **SoundNest Fork & Package Rename (`io.github.thake.soundnest`)**: Clean GPL-3.0 fork of Orpheon dedicated to parent-controlled Spotify listening for children and teens (ages 9–16).
+- 🛡️ **SoundNest Initial Release (`io.github.thake.soundnest`)**: Clean GPL-3.0 fork of Orpheon dedicated to parent-controlled Spotify and Audible listening for children and teens.
 - 🚫 **Zero Ad-Blocking, Extensions, or Unmoderated Surfaces**: Removed all ad-blocking, ad-muting, and SponsorBlock code, removed the extension runtime, YouTube Music / external catalog scrapers, audio downloader, Orpheon Pass, self-updater, Spotify Friend Activity, Music Videos, Canvas loops, and artist merch/concert prompts.
-- 🎵 **Spotify Free & Spotify Premium Support**: Free accounts stream via Spotify's official Web Player with unmodified audio ads and automatic live-playback parental skip/pause guards on server-shuffled tracks; Premium accounts additionally unlock the Native Media3 audio engine (`NativeAudio`), 10-band Equalizer, AutoMix beat-matched transitions, and cloud Spotify Connect on Trusted Home Wi-Fi.
-- 🔐 **Fail-Closed Parent PIN / Password & Admin Session**: Mandatory 4+ character Parent PIN or password onboarding (`PBKDF2-HMAC-SHA256` + Android Keystore `AES-GCM` envelope), exponential brute-force cooldowns, optional biometric unlock, and 5-minute auto-locking Admin Sessions protecting parental rules, account switching/sign-out, hidden songs, and diagnostic exports.
-- 🧭 **Hybrid Parental Filter & Deep-Link Guard**: Choose between **Filtered Open** (explicit toggle + artist/album/playlist/track/keyword/regex blocklists) and **Strict Allowlist** (approved items only, discovery vectors automatically disabled), enforced across UI, queues, Android Auto, widgets, and `open.spotify.com` / `spotify:` deep links.
-- 🏠 **Configurable Home Screen & Sibling Backup**: **Parent Picks** shelf, **Minimal Home Mode**, per-category and per-shelf visibility toggles, Read-Only Spotify Library lock, Trusted Home Wi-Fi speaker gating with custom speaker labels, kid-accessible **Sleep Timer**, and `soundnest-policy.json` export/import.
-- 📸 **Automated Documentation Screenshots**: Added `:app:generateDocScreenshots` powered by Roborazzi + Robolectric native graphics.
+- 🎵 **Spotify Free & Spotify Premium Support**: Free accounts stream via Spotify's official Web Player with unmodified audio ads and automatic live-playback parental skip/pause guards; Premium accounts unlock the Native Media3 audio engine (`NativeAudio`), 10-band Equalizer, AutoMix beat-matched transitions, and cloud Spotify Connect on Trusted Home Wi-Fi.
+- 📚 **Audible as a Second Audiobook Source (`:api-audible`)**: Parents can connect an Audible account across 11 marketplaces with explicit per-book approval (`allowedAudibleAsins`), independent Home pinning (`pinnedAudibleAsins`), native Media3 Widevine streaming, and local-only progress storage.
+- 🔐 **Fail-Closed Parent PIN / Password & Admin Session**: Mandatory 4+ character Parent PIN or password onboarding (`PBKDF2-HMAC-SHA256` + Android Keystore `AES-GCM`), exponential brute-force cooldowns, optional biometric unlock, and 5-minute auto-locking Admin Sessions.
+- 🧭 **Hybrid Parental Filter, Listening Schedules & Deep-Link Guard**: Filtered Open and Strict Allowlist modes, configurable daily listening schedules, and enforcement across UI, queues, Android Auto, widgets, and Spotify deep links.
+- 📱 **Parent Controller & Second Parent Device Transfer**: Manage child devices remotely over encrypted LAN/Wi-Fi (including remote pick/block and second-parent pairing transfer) plus `soundnest-policy.json` export/import.
+- 🏠 **Configurable Home Screen**: Parent Picks shelf, Minimal Home Mode, per-category and per-shelf visibility toggles, Read-Only Spotify Library lock, Trusted Home Wi-Fi speaker gating, and kid-accessible Sleep Timer.
+- 🛠️ **Playback Reliability Fixes**: Automatic Web Player self-healing, orphan `NativeEngine` device cleanup, `hobs_` Connect device deduplication (preventing self-transfer playback stops), and non-cancellable volume restore on rapid taps.
 
 ---
 
